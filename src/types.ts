@@ -11,6 +11,14 @@ export interface Outlook365WebhookConfig {
   publicBaseUrl?: string;
 }
 
+export interface Outlook365TriggerFilters {
+  fromAddresses?: string[];
+  fromDomains?: string[];
+  subjectPrefixes?: string[];
+  subjectIncludes?: string[];
+  subjectRegex?: string;
+}
+
 export interface Outlook365AccountConfig {
   enabled?: boolean;
   tenantId: string;
@@ -20,6 +28,7 @@ export interface Outlook365AccountConfig {
   refreshTokenRef?: SecretRefLike | string;
   mailboxes?: string[];
   folders?: string[];
+  filters?: Outlook365TriggerFilters;
   scopes?: string[];
   webhook?: Outlook365WebhookConfig;
 }

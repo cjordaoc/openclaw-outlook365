@@ -25,6 +25,32 @@ export const outlook365ConfigSchema = {
             type: "array",
             items: { type: "string", minLength: 1 },
           },
+          filters: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              fromAddresses: {
+                type: "array",
+                items: { type: "string", minLength: 1 },
+              },
+              fromDomains: {
+                type: "array",
+                items: { type: "string", minLength: 1 },
+              },
+              subjectPrefixes: {
+                type: "array",
+                items: { type: "string", minLength: 1 },
+              },
+              subjectIncludes: {
+                type: "array",
+                items: { type: "string", minLength: 1 },
+              },
+              subjectRegex: {
+                type: "string",
+                minLength: 1,
+              },
+            },
+          },
           scopes: {
             type: "array",
             items: { type: "string", minLength: 1 },
@@ -35,4 +61,3 @@ export const outlook365ConfigSchema = {
     },
   },
 } as const;
-

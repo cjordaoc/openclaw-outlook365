@@ -4,6 +4,7 @@ import {
 } from "./constants.js";
 import { beginOAuthAuthorization, exchangeAuthorizationCode } from "./auth.js";
 import { requireAccountConfig, resolvePrimaryMailbox } from "./config.js";
+import { evaluateMessageFilters } from "./filters.js";
 import { MicrosoftGraphClient } from "./graph-client.js";
 import { getOutlook365Runtime } from "./runtime.js";
 import {
@@ -152,6 +153,7 @@ export async function handleGraphWebhook(context: HttpRouteContext): Promise<Htt
 
   const envelope = parseJson<GraphWebhookEnvelope>(context.body);
   const normalizedEvents: NormalizedMailEvent[] = [];
+  const filteredOut: Array<Record<string, unknown>> = [];
 
   for (const notification of envelope.value || []) {
     const subscription = notification.subscriptionId
@@ -174,6 +176,49 @@ export async function handleGraphWebhook(context: HttpRouteContext): Promise<Htt
       continue;
     }
 
+    const messageId = notification.resourceData?.id;
+    let fetchedMessage: Record<string, unknown> | undefined;
+
+    if (messageId) {
+      try {
+        fetchedMessage = await fetchMessageForNotification({
+          accountId: subscription.accountId,
+          messageId,
+        });
+      } catch (error: unknown) {
+        getOutlook365Runtime().error("webhook.message_fetch_failed", {
+          plugin: "outlook365",
+          account_id: subscription.accountId,
+          message_id: messageId,
+          error: error instanceof Error ? error.message : "unknown_error",
+        });
+      }
+    }
+
+    const account = requireAccountConfig(getPluginConfig(), subscription.accountId);
+    const filterResult = evaluateMessageFilters({
+      account,
+      fromAddress:
+        (fetchedMessage?.from as { emailAddress?: { address?: string } } | undefined)?.emailAddress
+          ?.address,
+      subject: typeof fetchedMessage?.subject === "string" ? fetchedMessage.subject : "",
+    });
+
+    if (!filterResult.matched) {
+      filteredOut.push({
+        subscriptionId: notification.subscriptionId,
+        messageId,
+        reasons: filterResult.reasons,
+      });
+      getOutlook365Runtime().log("webhook.filtered", {
+        plugin: "outlook365",
+        account_id: subscription.accountId,
+        subscription_id: notification.subscriptionId,
+        reasons: filterResult.reasons,
+      });
+      continue;
+    }
+
     normalizedEvents.push({
       source: "outlook365",
       tenantId: notification.tenantId || "unknown",
@@ -187,6 +232,7 @@ export async function handleGraphWebhook(context: HttpRouteContext): Promise<Htt
       payload: {
         resource: notification.resource,
         resourceData: notification.resourceData || {},
+        message: fetchedMessage || {},
       },
     });
   }
@@ -198,7 +244,9 @@ export async function handleGraphWebhook(context: HttpRouteContext): Promise<Htt
 
   return okJson({
     accepted: normalizedEvents.length,
+    filtered: filteredOut.length,
     events: normalizedEvents,
+    filteredOut,
   });
 }
 
@@ -285,4 +333,3 @@ export async function fetchMessageForNotification(input: {
     bodyPreview: message.bodyPreview,
   };
 }
-

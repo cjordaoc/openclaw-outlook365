@@ -10,6 +10,7 @@ It should:
 - manage OAuth and tokens
 - manage Graph subscriptions
 - receive and validate webhook notifications
+- filter messages by sender/domain/subject convention
 - normalize messages into a stable event contract
 - route normalized events into OpenClaw session boundaries
 
@@ -93,6 +94,7 @@ Flow:
 
 1. Microsoft Graph emits a change notification.
 2. The plugin verifies and accepts the webhook.
-3. The plugin fetches message details and normalizes them.
-4. The plugin forwards the normalized event to the control plane.
-5. The control plane decides what workflow to run.
+3. The plugin fetches message details and evaluates configured filters.
+4. The plugin normalizes only matching messages.
+5. The plugin forwards matching events to the control plane.
+6. The control plane decides what workflow to run.

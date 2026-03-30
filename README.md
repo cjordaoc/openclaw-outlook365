@@ -11,6 +11,7 @@ This repository is a public-ready starting point for an OpenClaw plugin that:
 - exchanges OAuth authorization codes for tokens
 - exposes Graph webhook and lifecycle handlers
 - provisions and renews mail subscriptions
+- applies trigger filters before emitting events
 - normalizes inbound mail events
 - maps Outlook threads to OpenClaw sessions
 - keeps business logic outside the plugin
@@ -87,7 +88,48 @@ This repository now includes:
 - lifecycle notification handler
 - in-memory subscription and token state
 - subscription renewal service scaffolding
+- sender/domain/subject trigger filters
 - setup adapter with next-step guidance
+
+## Trigger Filters
+
+Each account can restrict which emails produce OpenClaw events.
+
+Supported filters:
+
+- `fromAddresses`
+- `fromDomains`
+- `subjectPrefixes`
+- `subjectIncludes`
+- `subjectRegex`
+
+Example:
+
+```json
+{
+  "accounts": {
+    "sap-requests": {
+      "tenantId": "your-tenant-id",
+      "clientId": "your-client-id",
+      "authMode": "oauth-delegated",
+      "mailboxes": ["access@company.com"],
+      "filters": {
+        "fromAddresses": ["access.requester@partner.com"],
+        "fromDomains": ["partner.com"],
+        "subjectPrefixes": ["SAP Access Request", "Role Request"],
+        "subjectIncludes": ["PRD", "approved"],
+        "subjectRegex": "^SAP Access Request\\s+-\\s+[A-Z0-9_-]+$"
+      }
+    }
+  }
+}
+```
+
+Filter behavior:
+
+- all configured filter groups are combined with `AND`
+- values within the same filter group are combined with `OR`
+- if a filter group is omitted, it does not constrain matching
 
 ## Local Validation
 
