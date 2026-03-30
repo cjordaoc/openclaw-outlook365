@@ -1,0 +1,59 @@
+{
+  "name": "openclaw-outlook365",
+  "version": "0.1.0",
+  "description": "OpenClaw Outlook 365 channel plugin scaffold with Microsoft Graph OAuth and webhook integration.",
+  "type": "module",
+  "keywords": [
+    "openclaw",
+    "plugin",
+    "outlook365",
+    "microsoft-graph",
+    "oauth2"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cjordaoc/openclaw-outlook365.git"
+  },
+  "bugs": {
+    "url": "https://github.com/cjordaoc/openclaw-outlook365/issues"
+  },
+  "homepage": "https://github.com/cjordaoc/openclaw-outlook365#readme",
+  "files": [
+    "index.ts",
+    "runtime-api.ts",
+    "openclaw.plugin.json",
+    "src",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0"
+  },
+  "openclaw": {
+    "extensions": [
+      "./index.ts"
+    ],
+    "install": {
+      "minHostVersion": ">=2026.3.30"
+    },
+    "channel": {
+      "id": "outlook365",
+      "label": "Outlook 365",
+      "selectionLabel": "Outlook 365 (Mail)",
+      "docsPath": "/channels/outlook365",
+      "blurb": "Outlook 365 email channel integration via Microsoft Graph",
+      "aliases": [
+        "microsoft-365-mail",
+        "o365-mail",
+        "graph-mail"
+      ]
+    }
+  }
+}
+

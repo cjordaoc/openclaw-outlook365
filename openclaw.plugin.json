@@ -1,0 +1,77 @@
+{
+  "id": "outlook365",
+  "channels": ["outlook365"],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "accounts": {
+        "type": "object",
+        "description": "Named Outlook 365 accounts or mailboxes.",
+        "additionalProperties": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "tenantId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "clientId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "authMode": {
+              "type": "string",
+              "enum": ["oauth-delegated", "application"]
+            },
+            "clientSecretRef": {
+              "type": ["object", "string"]
+            },
+            "refreshTokenRef": {
+              "type": ["object", "string"]
+            },
+            "mailboxes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "folders": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "scopes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "webhook": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "clientStateRef": {
+                  "type": ["object", "string"]
+                },
+                "publicBaseUrl": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "required": ["tenantId", "clientId", "authMode"]
+        }
+      }
+    }
+  }
+}
+
