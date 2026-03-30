@@ -1,5 +1,12 @@
 import { outlook365ConfigSchema } from "./config-schema.js";
-import type { PluginRegistrationApi } from "./types.js";
+import {
+  handleGraphWebhook,
+  handleLifecycleNotification,
+  handleOAuthCallback,
+  handleOAuthStart,
+} from "./routes.js";
+import { reconcileMailboxState, renewSubscriptions } from "./services.js";
+import type { PluginRegistrationApi, PluginRegistrationHooks } from "./types.js";
 
 export interface Outlook365ChannelPlugin {
   kind: "channel";
@@ -13,6 +20,7 @@ export interface Outlook365ChannelPlugin {
   };
   configSchema: typeof outlook365ConfigSchema;
   register(api: PluginRegistrationApi): void;
+  hooks: PluginRegistrationHooks;
 }
 
 function registerWebhookRoutes(api: PluginRegistrationApi): void {
@@ -72,6 +80,18 @@ export const outlook365Plugin: Outlook365ChannelPlugin = {
     aliases: ["microsoft-365-mail", "o365-mail", "graph-mail"],
   },
   configSchema: outlook365ConfigSchema,
+  hooks: {
+    handlers: {
+      handleOAuthStart,
+      handleOAuthCallback,
+      handleGraphWebhook,
+      handleLifecycleNotification,
+    },
+    services: {
+      renewSubscriptions,
+      reconcileMailboxState,
+    },
+  },
   register(api: PluginRegistrationApi): void {
     api.log("Registering Outlook 365 plugin scaffold", {
       plugin: "outlook365",
@@ -82,4 +102,3 @@ export const outlook365Plugin: Outlook365ChannelPlugin = {
     registerBackgroundServices(api);
   },
 };
-

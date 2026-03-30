@@ -3,14 +3,14 @@
     "target": "ES2022",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "lib": ["ES2022"],
+    "lib": ["ES2022", "DOM"],
     "strict": true,
     "declaration": true,
     "outDir": "dist",
     "rootDir": ".",
+    "types": ["node"],
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["index.ts", "runtime-api.ts", "src/**/*.ts"]
+  "include": ["index.ts", "setup-entry.ts", "runtime-api.ts", "src/**/*.ts"]
 }
-

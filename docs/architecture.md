@@ -44,11 +44,25 @@ The plugin should store:
 - `POST /plugins/outlook365/webhook`
 - `POST /plugins/outlook365/lifecycle`
 
+Implemented in this repository as:
+
+- OAuth URL generation and PKCE verifier storage
+- authorization code exchange
+- Graph validation token response
+- notification normalization
+- lifecycle acknowledgement
+
 ## Core Services
 
 - subscription renewal
 - lifecycle reconciliation
 - replay / reconciliation for missed notifications
+
+Implemented in this repository as:
+
+- subscription renewal scaffold
+- reconciliation placeholder
+- in-memory token/subscription state for local development
 
 ## Event Contract
 
@@ -82,4 +96,3 @@ Flow:
 3. The plugin fetches message details and normalizes them.
 4. The plugin forwards the normalized event to the control plane.
 5. The control plane decides what workflow to run.
-

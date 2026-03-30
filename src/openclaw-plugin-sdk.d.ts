@@ -10,6 +10,17 @@ declare module "openclaw/plugin-sdk/core" {
   export function defineChannelPluginEntry(
     input: DefineChannelPluginEntryInput
   ): DefineChannelPluginEntryInput;
+
+  export interface DefineSetupPluginEntryInput {
+    id: string;
+    name: string;
+    description: string;
+    setup: unknown;
+  }
+
+  export function defineSetupPluginEntry(
+    input: DefineSetupPluginEntryInput
+  ): DefineSetupPluginEntryInput;
 }
 
 declare module "openclaw/plugin-sdk/runtime-store" {

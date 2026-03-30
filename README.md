@@ -8,6 +8,9 @@ This repository is a public-ready starting point for an OpenClaw plugin that:
 
 - authenticates against Microsoft 365 using Microsoft identity platform OAuth
 - receives Outlook 365 / Microsoft Graph mail notifications
+- exchanges OAuth authorization codes for tokens
+- exposes Graph webhook and lifecycle handlers
+- provisions and renews mail subscriptions
 - normalizes inbound mail events
 - maps Outlook threads to OpenClaw sessions
 - keeps business logic outside the plugin
@@ -67,10 +70,24 @@ Outlook 365
 - delegated OAuth onboarding with PKCE
 - optional application-permission mode for shared mailboxes
 - Graph subscription creation and renewal
-- webhook validation and lifecycle notifications
-- message fetch and normalization
+- Graph validation and lifecycle handlers
+- message fetch and normalization helpers
 - outbound reply adapter
 - health and status surfaces
+
+## Current Implementation
+
+This repository now includes:
+
+- OAuth start URL generation with PKCE
+- OAuth callback code exchange
+- delegated token refresh and application token acquisition
+- Microsoft Graph client helpers
+- Graph webhook validation token handling
+- lifecycle notification handler
+- in-memory subscription and token state
+- subscription renewal service scaffolding
+- setup adapter with next-step guidance
 
 ## Local Validation
 
@@ -91,4 +108,3 @@ npm run check
 
 - [Architecture](./docs/architecture.md)
 - [Development Guidelines](./docs/development-guidelines.md)
-

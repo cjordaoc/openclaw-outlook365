@@ -28,6 +28,50 @@ export interface Outlook365PluginConfig {
   accounts?: Record<string, Outlook365AccountConfig>;
 }
 
+export interface OAuthStartRequest {
+  accountId: string;
+  redirectUri: string;
+}
+
+export interface OAuthCallbackRequest {
+  code: string;
+  state: string;
+  redirectUri: string;
+}
+
+export interface OAuthStateRecord {
+  state: string;
+  accountId: string;
+  codeVerifier: string;
+  redirectUri: string;
+  createdAt: number;
+}
+
+export interface OAuthTokenResponse {
+  access_token: string;
+  token_type: string;
+  expires_in: number;
+  refresh_token?: string;
+  scope?: string;
+}
+
+export interface AccountTokenState {
+  accessToken: string;
+  accessTokenExpiresAt: number;
+  refreshToken?: string;
+  grantedScopes: string[];
+  tokenType: string;
+}
+
+export interface GraphSubscriptionRecord {
+  subscriptionId: string;
+  accountId: string;
+  mailbox: string;
+  resource: string;
+  expiresAt: string;
+  clientState: string;
+}
+
 export interface NormalizedMailEvent {
   source: "outlook365";
   tenantId: string;
@@ -39,6 +83,37 @@ export interface NormalizedMailEvent {
   subjectId: string;
   correlationId?: string;
   payload: Record<string, unknown>;
+}
+
+export interface GraphNotification {
+  subscriptionId: string;
+  changeType?: string;
+  clientState?: string;
+  resource?: string;
+  resourceData?: {
+    id?: string;
+    "@odata.type"?: string;
+  };
+  tenantId?: string;
+}
+
+export interface GraphWebhookEnvelope {
+  value: GraphNotification[];
+}
+
+export interface GraphMessage {
+  id: string;
+  conversationId?: string;
+  internetMessageId?: string;
+  subject?: string;
+  receivedDateTime?: string;
+  from?: {
+    emailAddress?: {
+      address?: string;
+      name?: string;
+    };
+  };
+  bodyPreview?: string;
 }
 
 export interface PluginRegistrationApi {
@@ -57,3 +132,33 @@ export interface PluginRegistrationApi {
   log(message: string, data?: Record<string, unknown>): void;
 }
 
+export interface SetupAdapter {
+  inspect(config: Outlook365PluginConfig): {
+    configuredAccounts: string[];
+    missingAccounts: string[];
+  };
+  getNextSteps(): string[];
+}
+
+export interface HttpRouteContext {
+  method: "GET" | "POST";
+  path: string;
+  query: URLSearchParams;
+  body?: string;
+  headers: Record<string, string | undefined>;
+}
+
+export interface HttpRouteResult {
+  status: number;
+  headers?: Record<string, string>;
+  body?: string;
+}
+
+export interface ServiceContext {
+  now: Date;
+}
+
+export interface PluginRegistrationHooks {
+  handlers: Record<string, (context: HttpRouteContext) => Promise<HttpRouteResult>>;
+  services: Record<string, (context: ServiceContext) => Promise<void>>;
+}
